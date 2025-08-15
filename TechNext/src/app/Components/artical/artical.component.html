@@ -1,0 +1,193 @@
+<app-navbar></app-navbar>
+<main class="container mt-5">
+  <section class="d-flex flex-column align-items-center gap-4">
+    <div style="background-image: url('/src/app/Assets/5630939.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat; min-height: 100vh;"></div>
+
+    <!-- Search Bar -->
+    <div class="w-100" style="max-width: 600px;margin-top: -50%;">
+      <div class="input-group mb-4">
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Search by article title"
+          [(ngModel)]="searchTerm"
+          (input)="searchArticles()"
+          aria-label="Search articles by title"
+        />
+        <button class="btn btn-outline-primary" (click)="searchArticles()">
+          Search
+        </button>
+      </div>
+    </div>
+
+    <ng-container *ngIf="articals.length; else noData">
+      <ng-container *ngFor="let d of articals; trackBy: trackByArticalId">
+        <div *ngIf="d.activeState" class="card shadow-sm rounded-4 border border-secondary-subtle w-100" style="max-width: 600px;">
+          <div class="card-body d-flex flex-column gap-3">
+
+            <!-- Writer Header -->
+            <div class="d-flex align-items-center border-bottom pb-2">
+              <img *ngIf="writerDetails[d.writerId]?.profileImageBase64"
+                   [src]="'data:image/jpeg;base64,' + writerDetails[d.writerId].profileImageBase64"
+                   class="rounded-circle me-2 border"
+                   width="50" height="50" alt="Writer Image" />
+              <img *ngIf="!writerDetails[d.writerId]?.profileImageBase64"
+                   src="https://i.pravatar.cc/50?img=12"
+                   class="rounded-circle me-2 border"
+                   width="50" height="50" alt="Default Avatar" />
+              <div>
+                <h6 class="mb-0 fw-bold">
+                  {{ writerDetails[d.writerId]?.fullName || ('Writer #' + d.writerId) }}
+                </h6>
+                <small class="text-muted d-block">{{ writerDetails[d.writerId]?.email }}</small>
+                <small class="text-muted" *ngIf="d.createdDate">{{ d.createdDate | date: 'medium' }}</small>
+              </div>
+            </div>
+
+            <!-- Title & Description -->
+            <div class="border-bottom pb-2">
+              <h5 class="fw-bold">{{ d.title }} {{ d.articalId }}</h5>
+              <p class="mb-0">{{ d.description }}</p>
+            </div>
+
+            <!-- Images -->
+            <div class="d-flex flex-wrap gap-2 justify-content-start border-bottom pb-2">
+              <img *ngIf="d.articalImageBase64"
+                   [src]="'data:image/jpeg;base64,' + d.articalImageBase64"
+                   class="img-thumbnail rounded-3 border"
+                   style="width: 150px;" />
+              <img *ngIf="d.articalImage2Base64"
+                   [src]="'data:image/jpeg;base64,' + d.articalImage2Base64"
+                   class="img-thumbnail rounded-3 border"
+                   style="width: 150px;" />
+              <img *ngIf="d.articalImage3Base64"
+                   [src]="'data:image/jpeg;base64,' + d.articalImage3Base64"
+                   class="img-thumbnail rounded-3 border"
+                   style="width: 150px;" />
+            </div>
+
+            <!-- Status and See More -->
+            <div class="d-flex justify-content-between align-items-center pt-2">
+              <span class="badge px-3 py-2 rounded-pill fs-6"
+                    [ngClass]="d.activeState ? 'bg-success' : 'bg-danger'">
+                {{ d.activeState ? 'Active' : 'Inactive' }}
+              </span>
+
+              <button *ngIf="d.articalId"
+                      class="btn btn-outline-primary btn-sm"
+                      (click)="getArticleDetails(d.articalId)">
+                See More
+              </button>
+            </div>
+
+            <div class="d-flex align-items-center mt-2">
+              <button
+                class="btn btn-outline-primary btn-sm me-2 d-flex align-items-center"
+                [disabled]="d.likedByCurrentUser"
+                (click)="likeArtical(d.articalId!)"
+                aria-label="Like article"
+              >
+                <i class="bi bi-hand-thumbs-up me-1"></i>
+                <span>{{ d.likes }} Like{{ d.likes === 1 ? '' : 's' }}</span>
+              </button>
+
+              <span *ngIf="d.likedByCurrentUser" class="text-success ms-1" title="You liked this article">
+                👍
+              </span>
+            </div>
+
+            <button class="btn btn-sm btn-outline-secondary"
+                    *ngIf="d.articalId !== undefined"
+                    (click)="toggleComments(d.articalId!)">
+              💬 Comments ({{ getCommentCount(d.articalId!) }})
+            </button>
+
+          </div>
+
+          <!-- Comments Section -->
+          <div *ngIf="visibleComments.has(d.articalId!)" class="mt-2 px-3 pb-3">
+            <div *ngFor="let c of comments[d.articalId!]">
+              <p><strong>{{ c.userName }}:</strong> {{ c.content }}</p>
+            </div>
+
+            <!-- Add Comment Form -->
+            <div class="mt-2">
+              <input type="text"
+                     class="form-control mb-2"
+                     placeholder="Your Name"
+                     [(ngModel)]="newComment[d.articalId!].userName"
+                     (ngModelChange)="initNewComment(d.articalId!)" />
+
+              <textarea class="form-control mb-2"
+                        rows="2"
+                        placeholder="Write a comment..."
+                        [(ngModel)]="newComment[d.articalId!].content"
+                        (ngModelChange)="initNewComment(d.articalId!)">
+              </textarea>
+
+              <button class="btn btn-sm btn-success"
+                      (click)="submitComment(d.articalId!)">
+                ➕ Add Comment
+              </button>
+            </div>
+          </div>
+
+          <!-- Fullscreen Article View -->
+          <div *ngIf="expandedArticleId === d.articalId && article?.articalId === d.articalId"
+               class="article-modal-overlay d-flex align-items-center justify-content-center">
+            <div class="article-modal-content container bg-white rounded shadow-lg p-4 position-relative overflow-auto">
+
+              <h2 class="text-center mb-4 fw-bold">{{ article?.title }}</h2>
+
+              <div class="row align-items-center mb-4">
+                <div class="col-md-6 text-center mb-3 mb-md-0">
+                  <img *ngIf="article?.articalImageBase64"
+                       [src]="'data:image/jpeg;base64,' + article?.articalImageBase64"
+                       alt="{{ article?.title }} main image"
+                       class="img-fluid rounded article-image" loading="lazy" />
+                </div>
+                <div class="col-md-6">
+                  <h5 class="mb-2">Short Description</h5>
+                  <p class="text-muted article-paragraph">{{ article?.paragraph1 }}</p>
+                </div>
+              </div>
+
+              <div *ngIf="article?.articalImage2Base64" class="text-center mb-4">
+                <img [src]="'data:image/jpeg;base64,' + article?.articalImage2Base64"
+                     class="img-fluid rounded article-image-secondary"
+                     alt="{{ article?.title }} secondary image"
+                     loading="lazy" />
+              </div>
+
+              <div *ngIf="article?.paragraph2" class="mb-4">
+                <p class="article-paragraph">{{ article?.paragraph2 }}</p>
+              </div>
+
+              <div *ngIf="article?.articalImage3Base64" class="text-center mb-4">
+                <img [src]="'data:image/jpeg;base64,' + article?.articalImage3Base64"
+                     class="img-fluid rounded article-image-secondary"
+                     alt="{{ article?.title }} third image"
+                     loading="lazy" />
+              </div>
+
+              <div *ngIf="article?.paragraph3" class="mb-4">
+                <p class="article-paragraph">{{ article?.paragraph3 }}</p>
+              </div>
+
+              <div class="text-end mt-4">
+                <button class="btn btn-outline-danger" (click)="expandedArticleId = null">Close</button>
+              </div>
+            </div>
+          </div>
+
+        </div> <!-- card -->
+      </ng-container>
+    </ng-container>
+
+    <!-- No Data -->
+    <ng-template #noData>
+      <p class="text-muted">No posts to display.</p>
+    </ng-template>
+
+  </section>
+</main>

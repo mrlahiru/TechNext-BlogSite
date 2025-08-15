@@ -1,0 +1,93 @@
+<app-navbar></app-navbar>
+<br>
+<br>
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Boxicons (for icons like bx-envelope and bx-lock-alt) -->
+<link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+
+<!-- Bootstrap Bundle JS (optional if using dropdowns/modals) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card p-4 shadow rounded-4">
+        <h2 class="text-center mb-4">User Login</h2>
+
+        <form (ngSubmit)="loginUser()" #loginForm="ngForm" novalidate>
+
+          <!-- Email Field -->
+          <div class="mb-3 position-relative">
+            <label for="email" class="form-label">Email</label>
+            <div class="input-group has-validation">
+              <span class="input-group-text"><i class="bx bx-envelope"></i></span>
+              <input
+                type="email"
+                class="form-control"
+                id="email"
+                name="email"
+                [(ngModel)]="loginData.email"
+                required
+                email
+                #emailRef="ngModel"
+              />
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="emailRef.invalid && emailRef.touched">
+              <small *ngIf="emailRef.errors?.['required']">Email is required.</small>
+              <small *ngIf="emailRef.errors?.['email']">Enter a valid email.</small>
+            </div>
+          </div>
+
+          <!-- Password Field -->
+          <div class="mb-3 position-relative">
+            <label for="password" class="form-label">Password</label>
+            <div class="input-group has-validation">
+              <span class="input-group-text"><i class="bx bx-lock-alt"></i></span>
+              <input
+                type="password"
+                class="form-control"
+                id="password"
+                name="password"
+                [(ngModel)]="loginData.password"
+                required
+                minlength="5"
+                #passwordRef="ngModel"
+              />
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="passwordRef.invalid && passwordRef.touched">
+              <small *ngIf="passwordRef.errors?.['required']">Password is required.</small>
+              <small *ngIf="passwordRef.errors?.['minlength']">Password must be at least 6 characters.</small>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="d-grid mb-3">
+            <button type="submit" class="btn btn-primary" [disabled]="loginForm.invalid">
+              Login
+            </button>
+          </div>
+
+
+
+          <!-- Register Link -->
+          <div class="text-center">
+            <p>
+              Don't have an account?
+              <!-- <a routerLink="/Register" class="btn btn-outline-secondary btn-sm ms-2"> -->
+                <a class="btn btn-primary btn-sm" href="/readerRegister">
+
+                Register
+              </a>
+            </p>
+          </div>
+
+          <!-- Login status -->
+          <p class="text-center text-danger mt-3">{{ loginStatus }}</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

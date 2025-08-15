@@ -1,0 +1,134 @@
+<div class="plagiarism-checker container mt-5 p-4 border rounded shadow-sm bg-white">
+  <h3 class="mb-4 text-primary">
+    📄 Check for Plagiarism
+  </h3>
+
+  <!-- Textarea -->
+  <textarea
+    [(ngModel)]="text"
+    placeholder="Paste your text here to check for plagiarism..."
+    rows="8"
+    [disabled]="isLoading"
+    class="form-control mb-3"
+  ></textarea>
+
+  <!-- Detection Sources -->
+  <div class="mb-3">
+    <label class="form-label fw-bold">Detection Sources</label>
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" checked disabled />
+      <label class="form-check-label">Copyleaks Database</label>
+    </div>
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" checked disabled />
+      <label class="form-check-label">AI-Generated Content (ChatGPT)</label>
+    </div>
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" checked disabled />
+      <label class="form-check-label">Internet Sources</label>
+    </div>
+  </div>
+
+  <!-- Sensitivity Level -->
+  <div class="mb-3">
+    <label for="sensitivityLevel" class="form-label fw-bold">Sensitivity Level</label>
+    <select id="sensitivityLevel" class="form-select w-50" disabled>
+      <option selected>Medium - Balanced detection</option>
+    </select>
+  </div>
+
+  <!-- Button -->
+  <button
+    (click)="checkPlagiarism()"
+    [disabled]="isLoading || !text.trim()"
+    class="btn btn-primary"
+  >
+    {{ isLoading ? 'Checking...' : 'Check Plagiarism' }}
+  </button>
+
+  <!-- Result Section -->
+<div *ngIf="result" class="result mt-4 p-4 border rounded bg-white shadow-sm">
+
+  <!-- Overall Similarity Score -->
+  <div class="alert alert-warning d-flex justify-content-between align-items-center">
+    <div>
+      <strong>⚠️ Overall Similarity Score</strong><br />
+      Moderate similarity detected ({{ result.similarityScore }}%) across {{ result.sources.length }} sources.
+      Review recommended.
+    </div>
+    <div class="text-end fs-4 fw-bold text-warning">
+      {{ result.similarityScore }}%<br />
+      <span class="fs-6 fw-normal">{{ result.sources.length }} sources found</span>
+    </div>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="row text-center mb-4">
+    <div class="col">
+      <h5 class="mb-1">{{ result.wordCount }}</h5>
+      <small class="text-muted">Words</small>
+    </div>
+    <div class="col">
+      <h5 class="mb-1">{{ result.processingTime }}ms</h5>
+      <small class="text-muted">Processing Time</small>
+    </div>
+    <div class="col">
+      <h5 class="mb-1">{{ result.sources.length }}</h5>
+      <small class="text-muted">Sources</small>
+    </div>
+    <div class="col">
+      <h5 class="mb-1">{{ result.timestamp | date: 'HH:mm' }}</h5>
+      <small class="text-muted">{{ result.timestamp | date: 'MMM d' }}</small>
+    </div>
+  </div>
+
+<!-- Matched Sources -->
+<h5 class="mb-3 text-secondary fw-bold border-bottom pb-2">Source Matches</h5>
+
+<div class="d-flex justify-content-end mb-3">
+  <button class="btn btn-outline-dark btn-sm rounded-pill px-3 shadow-sm" (click)="exportAsPDF()">
+    ⬇️ Export as PDF
+  </button>
+</div>
+
+<div *ngFor="let src of result.sources" class="p-4 mb-3 shadow-sm border rounded-4 bg-light">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <h6 class="mb-1 fw-semibold text-dark">{{ src.title || 'Untitled Source' }}</h6>
+      <span class="badge bg-info text-dark me-2">{{ src.source }}</span>
+    </div>
+    <div class="text-end">
+      <span
+        class="badge text-dark fs-6"
+        [ngClass]="{
+          'bg-success': src.similarityPercentage < 30,
+          'bg-warning': src.similarityPercentage >= 30 && src.similarityPercentage < 60,
+          'bg-danger': src.similarityPercentage >= 60
+        }">
+        {{ src.similarityPercentage }}% Match
+      </span>
+    </div>
+  </div>
+
+  <p class="mt-2 mb-1 text-muted small fst-italic" *ngIf="src.url">
+    "{{ src.url }}"
+  </p>
+
+  <a *ngIf="src.url" [href]="src.url" target="_blank" rel="noopener noreferrer" class="text-decoration-none small">
+    🔗 View Source
+  </a>
+</div>
+
+<div class="d-flex justify-content-end mb-3">
+  <button class="btn btn-outline-dark btn-sm rounded-pill px-3 shadow-sm me-2" (click)="exportAsPDF()">
+    Approve
+  </button>
+
+  <button class="btn btn-outline-dark btn-sm rounded-pill px-3 shadow-sm" (click)="exportAsPDF()">
+    Reject
+  </button>
+</div>
+
+
+
+</div>

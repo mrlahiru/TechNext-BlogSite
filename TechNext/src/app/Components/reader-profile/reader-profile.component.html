@@ -1,0 +1,71 @@
+<app-navbar></app-navbar>
+
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow-sm p-4 rounded-4" *ngIf="profile">
+        <div class="d-flex align-items-center">
+
+          <!-- Profile Image -->
+          <div class="me-4">
+            <img
+              [src]="profileImage || 'https://via.placeholder.com/150'"
+              alt="Profile Image"
+              class="rounded-circle"
+              width="120"
+              height="120"
+              style="object-fit: cover;"
+            />
+          </div>
+
+          <!-- Profile Info -->
+          <div>
+            <h4 class="fw-bold mb-1">{{ profile.fullName || 'Full Name' }}</h4>
+            <p class="mb-1">
+              <i class="bi bi-envelope me-1"></i> {{ profile.email || 'Email not available' }}
+            </p>
+            <span class="badge bg-primary text-uppercase">{{ profile.userType || 'User' }}</span>
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <!-- Additional Info -->
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <h6 class="text-muted">Status</h6>
+            <p class="mb-0">
+              <i class="bi"
+                [ngClass]="profile.activeState ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger'">
+              </i>
+              {{ profile.activeState ? 'Active' : 'Inactive' }}
+            </p>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <h6 class="text-muted">Member Since</h6>
+            <p class="mb-0">
+              <i class="bi bi-calendar3 me-1"></i>
+              {{ profile.createdDate ? (profile.createdDate | date : 'longDate') : 'N/A' }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="mt-4 text-end">
+          <button class="btn btn-outline-primary me-2">
+            <i class="bi bi-pencil-square me-1"></i> Edit Profile
+          </button>
+          <button class="btn btn-outline-danger" routerLink="/login">
+            <i class="bi bi-box-arrow-right me-1"></i> Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading/Error Message -->
+      <div *ngIf="!profile">
+        <p class="text-center text-muted">Loading profile...</p>
+      </div>
+    </div>
+  </div>
+</div>
